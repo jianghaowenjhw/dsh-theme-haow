@@ -1,0 +1,30 @@
+/* A2UI sits outside the chat prose root. Preserve widget sizes, table
+   semantics, focus rings, interactions, and positive/negative values.
+   Card title/body/code families, body line height and accent come from the
+   a2ui block via src/typography.js; controls stay on host fonts. */
+body :is(.a2ui-surface, .a2ui-dark, .a2ui-light, [data-a2ui-turn-tail], [data-a2ui-dock], [data-a2ui-ask-dock]) {
+  --dsw-font-family-mono: var(--haow-a2ui-code-font, var(--haow-mono));
+  --a2ui-font-family-monospace: var(--haow-a2ui-code-font, var(--haow-mono));
+  --a2ui-font-family-title: var(--haow-a2ui-title-font, var(--haow-hei));
+  --a2ui-mono: var(--haow-a2ui-code-font, var(--haow-mono));
+  --a2ui-accent: var(--haow-a2ui-accent, var(--dsw-alias-state-business-primary));
+  --a2ui-brand: var(--haow-a2ui-brand, var(--dsw-alias-brand-primary));
+  --a2ui-color-primary: var(--haow-a2ui-brand, var(--dsw-alias-brand-primary));
+  --a2ui-color-border: var(--dsw-alias-border-l2);
+  --a2ui-border-1: var(--dsw-alias-border-l1);
+  --a2ui-border-2: color-mix(in srgb, var(--dsw-alias-border-l2) 65%, transparent);
+  --a2ui-bg-1: var(--dsw-alias-bg-layer-1);
+  --a2ui-bg-2: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 55%, var(--dsw-alias-bg-layer-1));
+  --a2ui-color-surface: var(--a2ui-bg-2);
+  & .a2ui-card > section { border-color: var(--a2ui-border-2) }
+  & .a2ui-divider hr { background: var(--dsw-alias-border-l2) }
+  & .a2ui-text:not(button *, [role='button'] *, label *) > :is(p,section) {
+    font-family: var(--haow-a2ui-body-font, var(--haow-body));
+    line-height: var(--haow-a2ui-leading, 1.55);
+  }
+  & .a2ui-text :is(h1,h2,h3) { font-family: var(--haow-a2ui-title-font, var(--haow-hei)) }
+  & :is(button, input, select, textarea) { font-family: var(--dsw-font-family) }
+  & :is(th,td) { font-variant-numeric: tabular-nums }
+  & :is(pre,code) { font-family: var(--haow-a2ui-code-font, var(--haow-mono)) }
+  & input:is([type='checkbox'],[type='range'],[type='radio']) { accent-color: var(--a2ui-accent) }
+}

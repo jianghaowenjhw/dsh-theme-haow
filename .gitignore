@@ -1,0 +1,15 @@
+# 本地备份（不进入公开仓库）
+.backup/
+
+# 依赖与本地环境变量
+node_modules/
+.env*
+
+# 临时测试目录（例如 storage 测试的 test/.tmp-storage-*）
+.tmp/
+.tmp-*/
+
+# 用户本地配置（运行时默认位于 DSH profile 的 haow/ 目录，不要提交到仓库）
+/haow/
+/styles/
+/settings.json

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Haow · Paper and ink",
+    "description": "A dual light/dark reading theme for Chinese prose, formulas and code. Follows DSH appearance. Adjust size, fonts, weight, spacing and colors per content block in Settings → HaoW typography or the session HaoW typography panel (reopen it from the ··· menu when hidden). Day and night styles are stored separately in the haow folder of this DSH profile; local only, with no network access and no reading of conversation content. Local fonts are listed only when you open a font field. For DSH 0.3.0 RC1, RC2, RC3 and RC4 only."
+  }
+}

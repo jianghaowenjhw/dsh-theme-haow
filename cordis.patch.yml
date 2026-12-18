@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-theme-haow
+      name: '@jianghaowenjhw/dsh-theme-haow'
+      config: {}

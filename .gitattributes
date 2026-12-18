@@ -1,0 +1,2 @@
+# 全部文本统一 LF（含 Windows 检出），避免 CRLF 使 client.js 与 build --check 不一致。
+* text=auto eol=lf

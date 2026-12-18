@@ -1,0 +1,531 @@
+/* HaoW v0.2 — settings page, session sidebar section and inline dialogs.
+   Shell classes are scoped to .haow-settings / .haow-panel; the editor owns
+   every rule inside .haow-editor and .haow-quick (editor.css), and the sample
+   article is typed by reading.css / typography.js. Colors use only the live
+   DSH alias tokens, which palette.js themes for both light and dark. */
+
+.haow-settings,
+.haow-panel {
+  --haow-page-line: var(--dsw-alias-border-l2);
+  --haow-page-line-soft: var(--dsw-alias-border-l1);
+  --haow-page-surface: var(--dsw-alias-bg-layer-1);
+  --haow-page-inset: var(--dsw-alias-bg-base);
+  --haow-page-muted: var(--dsw-alias-label-secondary);
+  --haow-page-faint: var(--dsw-alias-label-tertiary);
+  --haow-page-accent: var(--dsw-alias-brand-primary);
+  --haow-page-accent-hover: var(--dsw-alias-button-primary-hover, var(--dsw-alias-brand-primary));
+  --haow-page-ink-on-accent: var(--dsw-alias-bg-base);
+  --haow-page-danger: var(--dsw-alias-state-error-primary, #c0392b);
+  --haow-page-warn: var(--dsw-alias-state-warn-primary, var(--dsw-alias-label-secondary));
+  --haow-page-ok: var(--dsw-alias-state-success-primary, var(--dsw-alias-link));
+  --haow-page-focus: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
+  --haow-page-radius: var(--dsw-radius-lg, 14px);
+  --haow-page-radius-sm: var(--dsw-radius-md, 9px);
+  --haow-page-radius-xs: var(--dsw-radius-sm, 6px);
+  --haow-page-mono: var(--dsw-font-family-mono, ui-monospace, 'Cascadia Mono', Consolas, monospace);
+  min-width: 0;
+  color: var(--dsw-alias-label-primary);
+  font: 400 13.5px/1.6 var(--dsw-font-family);
+  -webkit-font-smoothing: antialiased;
+  text-align: start;
+}
+
+.haow-settings *,
+.haow-settings *::before,
+.haow-settings *::after,
+.haow-panel *,
+.haow-panel *::before,
+.haow-panel *::after { box-sizing: border-box; }
+
+/* Native selects, checkboxes, file inputs and scrollbars follow the DSH mode. */
+.haow-settings[data-mode='light'],
+.haow-panel[data-mode='light'] { color-scheme: light; }
+.haow-settings[data-mode='dark'],
+.haow-panel[data-mode='dark'] { color-scheme: dark; }
+
+.haow-settings :is(button, select, input, textarea):focus-visible,
+.haow-panel :is(button, select, input, textarea):focus-visible {
+  outline: 2px solid var(--haow-page-focus);
+  outline-offset: 2px;
+}
+
+/* ── Page shell ─────────────────────────────────────────────────────────── */
+
+.haow-settings.haow-page {
+  container-type: inline-size;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 2px 0 6px;
+}
+
+.haow-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.haow-page-heading { display: grid; gap: 5px; min-width: 0; flex: 1 1 300px; }
+
+.haow-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: .012em;
+  color: var(--dsw-alias-label-primary);
+  text-wrap: balance;
+}
+
+.haow-lead {
+  margin: 0;
+  max-width: 46em;
+  color: var(--haow-page-muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.haow-mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 26px;
+  padding: 2px 11px 2px 9px;
+  border: 1px solid var(--haow-page-line);
+  border-radius: 999px;
+  background: var(--haow-page-surface);
+  color: var(--haow-page-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.haow-mode-chip::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dsw-alias-brand-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent);
+}
+
+/* ── Status banners ─────────────────────────────────────────────────────── */
+
+.haow-banners { display: grid; gap: 7px; min-width: 0; }
+
+.haow-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--haow-page-line);
+  border-inline-start: 3px solid var(--haow-page-line);
+  border-radius: var(--haow-page-radius-sm);
+  background: var(--haow-page-surface);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.haow-banner-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.haow-banner[data-kind='info'] { border-inline-start-color: var(--haow-page-accent); }
+.haow-banner[data-kind='success'] { border-inline-start-color: var(--haow-page-ok); }
+.haow-banner[data-kind='warn'] { border-inline-start-color: var(--haow-page-warn); }
+.haow-banner[data-kind='error'] {
+  border-inline-start-color: var(--haow-page-danger);
+  background: color-mix(in srgb, var(--haow-page-danger) 7%, var(--haow-page-surface));
+}
+.haow-banner .haow-btn { flex: none; align-self: center; }
+
+.haow-banner-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: -1px -2px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--haow-page-radius-xs);
+  background: transparent;
+  color: var(--haow-page-faint);
+  font: 400 16px/1 var(--dsw-font-family);
+  cursor: pointer;
+}
+.haow-banner-close:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+
+/* ── Cards and headings ─────────────────────────────────────────────────── */
+
+.haow-card {
+  min-width: 0;
+  padding: 15px 16px 16px;
+  border: 1px solid var(--haow-page-line);
+  border-radius: var(--haow-page-radius);
+  background: var(--haow-page-surface);
+}
+
+.haow-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+  margin-bottom: 4px;
+}
+
+.haow-card-title {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14.5px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: .006em;
+}
+
+.haow-card-hint {
+  margin: 0 0 11px;
+  color: var(--haow-page-muted);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+/* ── Buttons, selects and native inputs ─────────────────────────────────── */
+
+.haow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 11px;
+  border: 1px solid var(--haow-page-line);
+  border-radius: var(--haow-page-radius-xs);
+  background: var(--haow-page-inset);
+  color: var(--dsw-alias-label-primary);
+  font: 500 12px/1.5 var(--dsw-font-family);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .12s ease, border-color .12s ease, color .12s ease;
+}
+.haow-btn:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+  border-color: var(--dsw-alias-border-l3);
+}
+.haow-btn:active:not(:disabled) { background: var(--dsw-alias-interactive-bg-active); }
+.haow-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.haow-btn-primary {
+  background: var(--haow-page-accent);
+  border-color: transparent;
+  color: var(--haow-page-ink-on-accent);
+}
+.haow-btn-primary:hover:not(:disabled) {
+  background: var(--haow-page-accent-hover);
+  border-color: transparent;
+}
+
+.haow-btn-ghost { background: transparent; border-color: transparent; color: var(--haow-page-muted); }
+.haow-btn-ghost:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+  border-color: transparent;
+  color: var(--dsw-alias-label-primary);
+}
+
+.haow-btn-quiet-danger { color: var(--haow-page-danger); }
+.haow-btn-quiet-danger:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--haow-page-danger) 45%, var(--haow-page-line));
+  background: color-mix(in srgb, var(--haow-page-danger) 8%, var(--haow-page-inset));
+}
+
+.haow-btn-danger {
+  color: var(--haow-page-danger);
+  border-color: color-mix(in srgb, var(--haow-page-danger) 48%, var(--haow-page-line));
+  background: transparent;
+}
+.haow-btn-danger:hover:not(:disabled) {
+  border-color: var(--haow-page-danger);
+  background: color-mix(in srgb, var(--haow-page-danger) 12%, transparent);
+}
+
+.haow-btn-small { min-height: 26px; padding: 2px 9px; font-size: 11.5px; }
+
+.haow-field-caption {
+  color: var(--haow-page-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: .02em;
+}
+
+.haow-select {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--haow-page-line);
+  border-radius: var(--haow-page-radius-xs);
+  background-color: var(--haow-page-inset);
+  color: var(--dsw-alias-label-primary);
+  font: 500 13px/1.5 var(--dsw-font-family);
+  cursor: pointer;
+}
+.haow-select:hover:not(:disabled) { border-color: var(--dsw-alias-border-l3); }
+.haow-select:disabled { opacity: .55; cursor: not-allowed; }
+
+.haow-input {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--haow-page-line);
+  border-radius: var(--haow-page-radius-xs);
+  background: var(--haow-page-inset);
+  color: var(--dsw-alias-label-primary);
+  font: 400 13px/1.5 var(--dsw-font-family);
+}
+.haow-input::placeholder { color: var(--haow-page-faint); opacity: 1; }
+.haow-input:hover { border-color: var(--dsw-alias-border-l3); }
+.haow-input:focus {
+  outline: none;
+  border-color: var(--haow-page-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--haow-page-accent) 18%, transparent);
+}
+
+.haow-textarea {
+  height: auto;
+  min-height: 120px;
+  resize: vertical;
+  font-family: var(--haow-page-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* ── Current-style card ─────────────────────────────────────────────────── */
+
+.haow-stylecard { display: grid; gap: 11px; }
+.haow-style-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.haow-select-label { display: grid; gap: 4px; flex: 1 1 220px; min-width: 0; }
+
+.haow-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--haow-page-line);
+  border-radius: 999px;
+  color: var(--haow-page-muted);
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: nowrap;
+  margin-bottom: 3px;
+}
+.haow-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .72;
+}
+.haow-badge[data-dirty='true'] {
+  color: var(--haow-page-warn);
+  border-color: color-mix(in srgb, var(--haow-page-warn) 42%, var(--haow-page-line));
+  background: color-mix(in srgb, var(--haow-page-warn) 8%, transparent);
+}
+
+.haow-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.haow-actions-gap { flex: 1 1 4px; min-width: 0; }
+
+/* ── Inline confirmations (dirty switch, delete) ────────────────────────── */
+
+.haow-confirm {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid color-mix(in srgb, var(--haow-page-warn) 45%, var(--haow-page-line));
+  border-radius: var(--haow-page-radius-sm);
+  background: color-mix(in srgb, var(--haow-page-warn) 7%, var(--haow-page-surface));
+}
+.haow-confirm-danger {
+  border-color: color-mix(in srgb, var(--haow-page-danger) 42%, var(--haow-page-line));
+  background: color-mix(in srgb, var(--haow-page-danger) 6%, var(--haow-page-surface));
+}
+.haow-confirm-text { margin: 0; font-size: 12.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.haow-confirm-note { margin: 4px 0 0; color: var(--haow-page-muted); font-size: 12px; line-height: 1.6; }
+.haow-confirm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.haow-confirm-compact { padding: 9px 10px; gap: 7px; }
+
+/* ── Inline dialogs (save as, copy layout, import) ──────────────────────── */
+
+.haow-dialog {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 15px 15px;
+  border: 1px solid color-mix(in srgb, var(--haow-page-accent) 55%, var(--haow-page-line));
+  border-radius: var(--haow-page-radius);
+  background: var(--haow-page-surface);
+  box-shadow: 0 14px 30px -24px rgb(0 0 0 / 55%), 0 2px 6px -2px rgb(0 0 0 / 10%);
+}
+.haow-dialog-title { margin: 0; font-size: 14.5px; line-height: 1.4; font-weight: 600; }
+.haow-dialog-hint { margin: 0; color: var(--haow-page-muted); font-size: 12px; line-height: 1.65; }
+.haow-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
+
+.haow-field { display: grid; gap: 4px; min-width: 0; }
+
+.haow-targets { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.haow-targets legend { padding: 0; margin-bottom: 4px; }
+.haow-radio { display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.55; cursor: pointer; }
+.haow-radio input { flex: none; width: 15px; height: 15px; margin: 2px 0 0; accent-color: var(--haow-page-accent); cursor: pointer; }
+
+.haow-import-file { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; color: var(--haow-page-muted); font-size: 12px; }
+.haow-import-file input[type='file'] { max-width: 100%; min-width: 0; color: var(--haow-page-muted); font: inherit; }
+.haow-file-name { overflow-wrap: anywhere; }
+
+/* ── Per-block editor host ──────────────────────────────────────────────── */
+
+.haow-fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.haow-fieldset:disabled { opacity: .72; }
+.haow-placeholder { margin: 0; padding: 12px 0; color: var(--haow-page-muted); font-size: 12.5px; }
+
+/* ── Sidebar & pins card ────────────────────────────────────────────────── */
+
+.haow-sidecard { display: grid; gap: 11px; }
+.haow-option { display: grid; gap: 3px; min-width: 0; }
+.haow-check { display: flex; align-items: flex-start; gap: 8px; min-width: 0; cursor: pointer; font-size: 13px; line-height: 1.55; }
+.haow-check input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--haow-page-accent); cursor: pointer; }
+.haow-check input:disabled { cursor: not-allowed; }
+.haow-option-hint { margin: 0 0 0 24px; color: var(--haow-page-muted); font-size: 11.5px; line-height: 1.65; overflow-wrap: anywhere; }
+
+.haow-pins { display: grid; gap: 8px; min-width: 0; margin-top: 1px; padding-top: 11px; border-top: 1px solid var(--haow-page-line-soft); }
+.haow-subtitle { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 13px; font-weight: 600; line-height: 1.45; }
+.haow-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--haow-page-accent) 12%, transparent);
+  color: var(--haow-page-muted);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.haow-pins-empty { margin: 0; color: var(--haow-page-muted); font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
+.haow-pinlist { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.haow-pinitem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  padding: 5px 7px 5px 10px;
+  border-radius: var(--haow-page-radius-xs);
+  background: color-mix(in srgb, var(--haow-page-inset) 62%, transparent);
+}
+.haow-pinlabel { flex: 1 1 140px; min-width: 0; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* ── Live sample ────────────────────────────────────────────────────────── */
+
+.haow-preview-card { display: grid; gap: 0; }
+.haow-mode-dot { display: inline-flex; align-items: center; gap: 6px; color: var(--haow-page-muted); font-size: 11.5px; white-space: nowrap; }
+.haow-mode-dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--haow-page-accent); }
+
+.haow-sample {
+  min-width: 0;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--haow-page-line-soft);
+  border-radius: var(--haow-page-radius-sm);
+  background: var(--dsw-alias-bg-base);
+  overflow-x: auto;
+}
+.haow-sample > article { margin-inline: auto; }
+.haow-sample .md-table-wrap { max-width: 100%; overflow-x: auto; }
+
+/* The live sample draws its illustration as inline SVG; reading.css now
+   constrains real <img> elements only, so the sample consumes the same
+   image variables (cap, radius, standalone rhythm) explicitly here. */
+.haow-settings .haow-sample > article svg.image {
+  display: block;
+  max-width: var(--haow-image-max-width, 100%);
+  height: auto;
+  border-radius: var(--haow-image-radius, 12px);
+}
+.haow-settings .haow-sample > article p:has(> svg.image) {
+  margin-block: calc(var(--haow-size) * var(--haow-image-before, .8)) calc(var(--haow-size) * var(--haow-image-after, .8));
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+
+.haow-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; padding-top: 2px; }
+.haow-foot-note { flex: 1 1 260px; margin: 0; color: var(--haow-page-faint); font-size: 11.5px; line-height: 1.65; overflow-wrap: anywhere; }
+
+/* ── Session sidebar section ────────────────────────────────────────────── */
+
+.haow-panel {
+  container-type: inline-size;
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding: 1px 0 2px;
+  color: var(--dsw-alias-label-primary);
+  font: 400 12.5px/1.55 var(--dsw-font-family);
+}
+.haow-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; }
+.haow-panel .haow-mode-chip { min-height: 23px; padding: 1px 9px 1px 8px; font-size: 11px; }
+.haow-panel-loading { margin: 0; color: var(--haow-page-muted); font-size: 12px; }
+.haow-panel-select { display: grid; gap: 4px; min-width: 0; }
+.haow-panel .haow-select { height: 30px; font-size: 12px; }
+.haow-panel .haow-badge { margin-bottom: 0; }
+.haow-panel-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.haow-panel-subtitle { margin: 2px 0 0; font-size: 12px; font-weight: 600; line-height: 1.5; letter-spacing: .012em; }
+.haow-panel-foot { margin: 0; color: var(--haow-page-faint); font-size: 11px; line-height: 1.55; }
+.haow-panel .haow-banner { font-size: 11.5px; padding: 6px 8px 6px 9px; }
+.haow-panel .haow-dialog { padding: 12px 12px 13px; gap: 8px; }
+.haow-panel .haow-dialog-title { font-size: 13px; }
+.haow-panel .haow-dialog-hint { font-size: 11.5px; }
+.haow-panel .haow-radio { font-size: 12px; }
+.haow-panel .haow-confirm-text { font-size: 12px; }
+
+/* ── Narrow settings dialog and very narrow sidebar ─────────────────────── */
+
+@container (max-width: 430px) {
+  .haow-title { font-size: 20px; }
+  .haow-card { padding: 13px 12px 14px; }
+  .haow-actions-gap { display: none; }
+  .haow-actions .haow-btn { flex: 1 1 auto; }
+  .haow-actions .haow-btn-primary { flex-grow: 2; }
+  .haow-sample { padding: 12px 10px 14px; }
+  .haow-select-label { flex-basis: 100%; }
+  .haow-dialog { padding: 12px 12px 13px; }
+  .haow-dialog-actions .haow-btn { flex: 1 1 auto; }
+}
+
+@container (max-width: 300px) {
+  .haow-actions .haow-btn { flex-basis: 44%; }
+  .haow-banner { flex-wrap: wrap; }
+  .haow-option-hint { margin-left: 0; }
+}
+
+@container (max-width: 270px) {
+  .haow-panel-actions .haow-btn { flex: 1 1 auto; }
+  .haow-panel .haow-confirm-actions .haow-btn { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .haow-btn { transition: none; }
+}
