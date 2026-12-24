@@ -1,4 +1,4 @@
-// Integration and packaging regression tests for Haow v0.2.1.
+// Integration and packaging regression tests for Haow v0.2.2.
 // These tests are read-only towards the real profile; bundler fixtures use the OS temp directory.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -59,13 +59,13 @@ function loadClientFactory(code) {
   return loaded
 }
 
-test('package stays private v0.2.1 for exactly DSH RC1 through RC4 with no runtime dependencies', () => {
+test('package stays private v0.2.2 for exactly DSH RC1 through RC5 with no runtime dependencies', () => {
   assert.equal(pkg.name, '@jianghaowenjhw/dsh-theme-haow')
-  assert.equal(pkg.version, '0.2.1')
+  assert.equal(pkg.version, '0.2.2')
   assert.equal(pkg.private, true)
   assert.equal(pkg.license, 'MIT')
   assert.equal(pkg.type, 'module')
-  assert.equal(pkg.engines.dsh, '0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4')
+  assert.equal(pkg.engines.dsh, '0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5')
   assert.equal(pkg.dependencies, undefined)
   assert.equal(pkg.devDependencies, undefined)
   assert.equal(pkg.exports['.'], './index.js')
@@ -273,7 +273,7 @@ test('bundler isolates local modules, resolves named/alias/default/namespace imp
     writeFileSync(file, text)
   }
   try {
-    write('package.json', JSON.stringify({ name: '@x/haow-fixture', version: '0.2.1-test' }))
+    write('package.json', JSON.stringify({ name: '@x/haow-fixture', version: '0.2.2-test' }))
     write('src/base.js', [
       'export const answer = 40',
       'const hidden = 2',
